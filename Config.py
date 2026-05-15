@@ -11,6 +11,12 @@ class Config:
     OWNER_ID = int(os.getenv("OWNER_ID"))
     ERRORS_CHANNEL = int(os.getenv("ERRORS_CHANNEL"))
 
+    PRIVATE_CHANNEL_ID = int(os.getenv("PRIVATE_CHANNEL_ID"))
+    
+    # Optional: chat ID where movie/series requests are posted (private, group, or supergroup). Falls back to OWNER_ID.
+    _REQUESTS_CHAT_RAW = os.getenv("REQUESTS_CHAT_ID", "").strip()
+    REQUESTS_CHAT_ID = int(_REQUESTS_CHAT_RAW) if _REQUESTS_CHAT_RAW else OWNER_ID
+
     DB_PATH = os.getenv("DB_PATH")
     DB_POOL_SIZE = 20
     DB_MAX_OVERFLOW = 10

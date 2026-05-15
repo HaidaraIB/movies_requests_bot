@@ -10,6 +10,11 @@ from common.force_join import check_joined_handler
 
 from user.user_calls import *
 from user.user_settings import *
+from user.movie_requests import (
+    movie_request_conversation_handler,
+    my_movie_requests_handler,
+    user_movie_request_detail_handler,
+)
 
 from admin.admin_calls import *
 from admin.admin_settings import *
@@ -17,6 +22,7 @@ from admin.broadcast import *
 from admin.ban import *
 from admin.force_join_chats_settings import *
 from admin.manage_users_settings import *
+from admin.movie_requests import admin_movie_request_status_handler
 
 from models import init_db
 
@@ -31,6 +37,10 @@ def setup_and_run():
 
     app.add_handler(user_settings_handler)
     app.add_handler(change_lang_handler)
+    app.add_handler(movie_request_conversation_handler)
+    app.add_handler(my_movie_requests_handler)
+    app.add_handler(user_movie_request_detail_handler)
+    app.add_handler(admin_movie_request_status_handler)
 
     # ADMIN SETTINGS
     app.add_handler(show_admins_handler)

@@ -46,8 +46,8 @@ async def admin_settings(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 admin_settings_handler = CallbackQueryHandler(
-    admin_settings,
-    "^admin_settings$|^back_to_admin_settings$",
+    callback=admin_settings,
+    pattern=r"^admin_settings$|^back_to_admin_settings$",
 )
 
 
@@ -57,7 +57,6 @@ NEW_ADMIN_ID, SELECT_PERMISSIONS = range(2)
 async def add_admin(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if PrivateChatAndOwner().filter(update):
         lang = get_lang(update.effective_user.id)
-        await update.callback_query.answer()
         await update.callback_query.delete_message()
         await context.bot.send_message(
             chat_id=update.effective_user.id,
@@ -225,7 +224,7 @@ add_admin_handler = ConversationHandler(
     entry_points=[
         CallbackQueryHandler(
             callback=add_admin,
-            pattern="^add_admin$",
+            pattern=r"^add_admin$",
         ),
     ],
     states={
@@ -238,11 +237,11 @@ add_admin_handler = ConversationHandler(
         SELECT_PERMISSIONS: [
             CallbackQueryHandler(
                 callback=toggle_permission,
-                pattern=r"^toggle_permission_[^_]+$",
+                pattern=r"^toggle_permission_",
             ),
             CallbackQueryHandler(
                 callback=skip_or_save_permissions,
-                pattern="^((skip)|(save))_permissions$",
+                pattern=r"^((skip)|(save))_permissions$",
             ),
         ],
     },
@@ -250,9 +249,7 @@ add_admin_handler = ConversationHandler(
         admin_settings_handler,
         admin_command,
         back_to_admin_home_page_handler,
-        CallbackQueryHandler(
-            back_to_get_new_admin_id, pattern=r"^back_to_get_new_admin_id$"
-        ),
+        CallbackQueryHandler(back_to_get_new_admin_id, r"^back_to_get_new_admin_id$"),
     ],
 )
 
@@ -284,7 +281,6 @@ async def remove_admin(update: Update, context: ContextTypes.DEFAULT_TYPE):
                     show_alert=True,
                 )
 
-            await update.callback_query.answer()
             admins = s.query(models.User).filter(models.User.is_admin == True).all()
             admin_ids_keyboard = [
                 [
@@ -312,14 +308,14 @@ remove_admin_handler = ConversationHandler(
     entry_points=[
         CallbackQueryHandler(
             callback=remove_admin,
-            pattern="^remove_admin$",
+            pattern=r"^remove_admin$",
         ),
     ],
     states={
         CHOOSE_ADMIN_ID_TO_REMOVE: [
             CallbackQueryHandler(
-                remove_admin,
-                "^\d+$",
+                callback=remove_admin,
+                pattern=r"^[0-9]+$",
             ),
         ]
     },
@@ -348,7 +344,7 @@ async def show_admins(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 show_admins_handler = CallbackQueryHandler(
     callback=show_admins,
-    pattern="^show_admins$",
+    pattern=r"^show_admins$",
 )
 
 
@@ -514,7 +510,7 @@ edit_admin_permissions_handler = ConversationHandler(
     entry_points=[
         CallbackQueryHandler(
             callback=edit_admin_permissions,
-            pattern="^edit_admin_permissions$",
+            pattern=r"^edit_admin_permissions$",
         ),
     ],
     states={
@@ -536,8 +532,7 @@ edit_admin_permissions_handler = ConversationHandler(
         admin_command,
         back_to_admin_home_page_handler,
         CallbackQueryHandler(
-            callback=back_to_choose_admin_permissions,
-            pattern="^back_to_choose_admin_permissions$",
+            back_to_choose_admin_permissions, r"^back_to_choose_admin_permissions$"
         ),
     ],
 )

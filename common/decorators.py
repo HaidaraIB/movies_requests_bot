@@ -1,5 +1,7 @@
 from telegram import Update
-from telegram.ext import ContextTypes
+from telegram.ext import ContextTypes, ConversationHandler
+from Config import Config
+from telegram.constants import ChatMemberStatus
 import functools
 import models
 
@@ -12,7 +14,7 @@ def is_user_banned(func):
         with models.session_scope() as s:
             user = s.get(models.User, update.effective_user.id)
             if user and user.is_banned:
-                return
+                return ConversationHandler.END
         return await func(update, context, *args, **kwargs)
 
     return wrapper
@@ -40,12 +42,30 @@ def add_new_user(func):
 
 def is_user_member(func):
     @functools.wraps(func)
-    async def wrapper(update, context, *args, **kwargs):
+    async def wrapper(
+        update: Update, context: ContextTypes.DEFAULT_TYPE, *args, **kwargs
+    ):
         from common.force_join import check_if_user_member
 
         is_user_member = await check_if_user_member(update=update, context=context)
         if not is_user_member:
-            return
+            return ConversationHandler.END
+        return await func(update, context, *args, **kwargs)
+
+    return wrapper
+
+
+def is_user_member_private_channel(func):
+    @functools.wraps(func)
+    async def wrapper(
+        update: Update, context: ContextTypes.DEFAULT_TYPE, *args, **kwargs
+    ):
+        chat_member = await context.bot.get_chat_member(
+            chat_id=Config.PRIVATE_CHANNEL_ID,
+            user_id=update.effective_user.id,
+        )
+        if chat_member.status == ChatMemberStatus.LEFT:
+            return ConversationHandler.END
         return await func(update, context, *args, **kwargs)
 
     return wrapper

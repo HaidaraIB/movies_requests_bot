@@ -1,7 +1,9 @@
 import sqlalchemy as sa
+from sqlalchemy.orm import relationship
 from models.DB import Base
 from models.Language import Language
 from datetime import datetime
+
 
 
 class User(Base):
@@ -16,6 +18,9 @@ class User(Base):
 
     created_at = sa.Column(sa.DateTime, default=datetime.now)
     updated_at = sa.Column(sa.DateTime, default=datetime.now, onupdate=datetime.now)
+
+    # relationships
+    movie_requests = relationship("MovieRequest", back_populates="user")
 
     def __str__(self):
         return (

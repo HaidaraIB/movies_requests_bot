@@ -7,12 +7,18 @@ from common.keyboards import (
     build_back_button,
 )
 from common.lang_dicts import TEXTS, get_lang
-from common.decorators import is_user_banned
+from common.decorators import (
+    is_user_banned,
+    is_user_member_private_channel,
+    is_user_member,
+)
 from custom_filters import PrivateChat
 import models
 
 
 @is_user_banned
+@is_user_member_private_channel
+@is_user_member
 async def user_settings(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if PrivateChat().filter(update):
         lang = get_lang(update.effective_user.id)
@@ -25,12 +31,14 @@ async def user_settings(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 user_settings_handler = CallbackQueryHandler(
-    user_settings,
-    "^user_settings$|^back_to_user_settings$",
+    callback=user_settings,
+    pattern=r"^user_settings$|^back_to_user_settings$",
 )
 
 
 @is_user_banned
+@is_user_member_private_channel
+@is_user_member
 async def change_lang(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if PrivateChat().filter(update):
         if update.callback_query.data in models.Language._member_names_:
@@ -60,6 +68,6 @@ async def change_lang(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 change_lang_handler = CallbackQueryHandler(
-    change_lang,
-    lambda x: x in [l.name for l in models.Language] + ["change_lang"],
+    callback=change_lang,
+    pattern=lambda x: x in [l.name for l in models.Language] + ["change_lang"],
 )

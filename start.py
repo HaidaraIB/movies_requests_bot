@@ -1,6 +1,11 @@
 from telegram import Update, BotCommandScopeChat, Bot
 from telegram.ext import CommandHandler, ContextTypes, Application, ConversationHandler
-from common.decorators import is_user_banned, add_new_user, is_user_member
+from common.decorators import (
+    is_user_banned,
+    add_new_user,
+    is_user_member,
+    is_user_member_private_channel,
+)
 from common.keyboards import build_user_keyboard, build_admin_keyboard
 from common.common import check_hidden_permission_requests_keyboard
 from common.lang_dicts import TEXTS, get_lang
@@ -37,6 +42,7 @@ async def set_commands(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 @add_new_user
 @is_user_banned
+@is_user_member_private_channel
 @is_user_member
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if PrivateChat().filter(update):

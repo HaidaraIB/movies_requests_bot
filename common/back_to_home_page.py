@@ -11,10 +11,19 @@ from custom_filters import PrivateChat, PrivateChatAndAdmin
 async def back_to_user_home_page(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if PrivateChat().filter(update):
         lang = get_lang(update.effective_user.id)
-        await update.callback_query.edit_message_text(
-            text=TEXTS[lang]["home_page"],
-            reply_markup=build_user_keyboard(lang),
-        )
+        msg = update.callback_query.message
+        if msg.photo:
+            await msg.delete()
+            await context.bot.send_message(
+                chat_id=msg.chat_id,
+                text=TEXTS[lang]["home_page"],
+                reply_markup=build_user_keyboard(lang),
+            )
+        else:
+            await update.callback_query.edit_message_text(
+                text=TEXTS[lang]["home_page"],
+                reply_markup=build_user_keyboard(lang),
+            )
         return ConversationHandler.END
 
 

@@ -18,7 +18,17 @@ def build_user_keyboard(lang: models.Language):
                 text=BUTTONS[lang]["settings"],
                 callback_data="user_settings",
             ),
-        ]
+        ],
+        [
+            InlineKeyboardButton(
+                text=BUTTONS[lang]["movie_req_new"],
+                callback_data="movie_req_new",
+            ),
+            InlineKeyboardButton(
+                text=BUTTONS[lang]["movie_req_mine"],
+                callback_data="movie_req_mine",
+            ),
+        ],
     ]
     return InlineKeyboardMarkup(keyboard)
 
